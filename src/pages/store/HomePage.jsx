@@ -108,24 +108,16 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       {/* Editorial Full-Bleed Hero with Floating Pill Header (HappyTails Pet Store Style) */}
-      <section className="relative overflow-hidden bg-[#8A2B15] min-h-[640px] lg:min-h-[720px] flex flex-col">
+      <section className="relative overflow-hidden bg-[#8A2B15] min-h-[760px] sm:min-h-[840px] lg:min-h-[92vh] flex flex-col">
         {/* Main Brand Hero Photography (/public/hero.png) */}
         <img
           src="/hero.png"
           alt="PetOne Store — Boutique de Mascotas"
           fetchPriority="high"
-          className="absolute inset-0 w-full h-full object-cover object-[62%_25%] sm:object-[55%_25%]"
+          className="absolute inset-0 w-full h-full object-cover object-[60%_20%] sm:object-[54%_22%]"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#59180B]/75 via-[#59180B]/20 to-[#59180B]/30" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#361109]/45 to-transparent" />
-
-        {/* Oversized Translucent Watermark Motif */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-x-0 bottom-6 text-center font-bold text-white/[0.08] text-[120px] sm:text-[180px] lg:text-[230px] leading-none tracking-[-0.06em] whitespace-nowrap overflow-hidden"
-        >
-          pet store
-        </div>
 
         <StoreHeader
           overlay
@@ -136,7 +128,7 @@ export default function HomePage() {
         />
 
         {/* Hero Main Content */}
-        <div className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6 text-white">
             <EyebrowPill light>Boutique de Mascotas · Chile (CLP)</EyebrowPill>
 
@@ -280,7 +272,7 @@ export default function HomePage() {
         {/* Dual Split Editorial Promo Banners (HappyTails signature) */}
         <section className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-14">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-between p-7 text-white bg-[#362721]">
+            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-7 text-white bg-[#362721]">
               <img
                 src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=1000&q=80"
                 alt="Colección de descanso para mascotas"
@@ -288,12 +280,6 @@ export default function HomePage() {
                 className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/85 via-[#181818]/25 to-transparent" />
-              <span
-                aria-hidden="true"
-                className="relative z-10 font-bold text-white/25 text-6xl sm:text-7xl leading-none tracking-[-0.05em] select-none"
-              >
-                nuevo
-              </span>
               <div className="relative z-10 flex items-end justify-between gap-4">
                 <div className="space-y-2.5">
                   <EyebrowPill light>Descanso ortopédico</EyebrowPill>
@@ -311,7 +297,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-between p-7 text-white bg-[#241813]">
+            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-7 text-white bg-[#241813]">
               <img
                 src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1000&q=80"
                 alt="Accesorios de paseo"
@@ -319,12 +305,6 @@ export default function HomePage() {
                 className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/85 via-[#181818]/25 to-transparent" />
-              <span
-                aria-hidden="true"
-                className="relative z-10 font-bold text-white/25 text-6xl sm:text-7xl leading-none tracking-[-0.05em] select-none"
-              >
-                pro
-              </span>
               <div className="relative z-10 flex items-end justify-between gap-4">
                 <div className="space-y-2.5">
                   <EyebrowPill light>Paseos seguros</EyebrowPill>
@@ -487,12 +467,6 @@ export default function HomePage() {
 
         {/* Warm Oat Editorial Band ("Trusted by Pet Owners" HappyTails signature) */}
         <section className="mt-24 bg-[#E8E3DB] relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none select-none absolute -bottom-8 right-6 font-bold text-[#7A1F11]/[0.06] text-[130px] sm:text-[200px] leading-none tracking-[-0.06em]"
-          >
-            guau
-          </div>
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-16 sm:py-20 relative z-10">
             <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
               <EyebrowPill>Por qué elegir PetOne</EyebrowPill>
