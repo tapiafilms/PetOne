@@ -21,8 +21,8 @@ const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
 
 function PageSpinner() {
   return (
-    <div className="min-h-screen bg-[#faf9f6] flex flex-col items-center justify-center gap-3 text-slate-500">
-      <Loader2 size={32} className="animate-spin text-emerald-600" />
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-3 text-[#4B4B4B]">
+      <Loader2 size={32} className="animate-spin text-[#7A1F11]" />
       <span className="text-xs font-medium">Cargando PetOne Store...</span>
     </div>
   )
@@ -43,16 +43,16 @@ function ToastBanner() {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold flex items-center gap-2 animate-scale-up ${
+      className={`fixed bottom-5 right-5 z-50 px-5 py-3 rounded-full shadow-lg border text-sm font-semibold flex items-center gap-2 animate-scale-up ${
         isError
-          ? 'bg-rose-600 text-white border-rose-500'
-          : 'bg-slate-900 text-white border-slate-800'
+          ? 'bg-rose-700 text-white border-rose-600'
+          : 'bg-[#362721] text-white border-[#362721]'
       }`}
     >
       {isError ? (
         <AlertCircle size={17} className="text-rose-200 shrink-0" />
       ) : (
-        <CheckCircle2 size={17} className="text-emerald-400 shrink-0" />
+        <CheckCircle2 size={17} className="text-[#E8E3DB] shrink-0" />
       )}
       <span>{toast.message}</span>
     </div>

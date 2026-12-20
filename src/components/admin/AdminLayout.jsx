@@ -10,7 +10,6 @@ import {
   LogOut,
   Menu,
   X,
-  PawPrint,
 } from 'lucide-react'
 import { Link, useRouter } from '../../lib/router'
 import { useStore } from '../../context/StoreContext'
@@ -52,8 +51,8 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
             onClick={onSelect}
             className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
               active
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-[#7A1F11] text-white shadow-xs'
+                : 'text-[#4B4B4B] hover:bg-[#F5F3F0] hover:text-[#181818]'
             }`}
           >
             <Icon size={18} />
@@ -65,16 +64,17 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
   )
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F5F3F0] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-slate-200 p-4 sticky top-0 h-screen">
-        <div className="flex items-center gap-2.5 px-2 py-2 mb-6">
-          <span className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
-            <PawPrint size={20} />
-          </span>
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-[#E8E3DB] p-4 sticky top-0 h-screen">
+        <div className="flex items-center gap-3 px-2 py-2 mb-6">
+          <img
+            src="/logo-petone.png"
+            alt={settings.name || 'PetOne Store'}
+            className="h-10 w-auto object-contain shrink-0"
+          />
           <div className="min-w-0">
-            <p className="font-extrabold text-slate-900 text-sm truncate">{settings.name}</p>
-            <p className="text-[11px] text-slate-500">Panel Mini-Shopify</p>
+            <p className="text-[11px] font-semibold text-[#4B4B4B]">Panel Mini-Shopify</p>
           </div>
         </div>
 
@@ -90,7 +90,7 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
           )}
           <Link
             to="/"
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#7A1F11] bg-[#F5F3F0] hover:bg-[#E8E3DB] transition-colors"
           >
             <span>Ver tienda pública</span>
             <ExternalLink size={14} />
@@ -120,11 +120,15 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
           >
             <Menu size={20} />
           </button>
-          <span className="font-bold text-slate-900 text-sm">{settings.name} Admin</span>
+          <img
+            src="/logo-petone.png"
+            alt={settings.name || 'PetOne Store'}
+            className="h-8 w-auto object-contain"
+          />
         </div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#7A1F11] bg-[#F5F3F0] px-3 py-1.5 rounded-lg"
         >
           Tienda <ExternalLink size={13} />
         </Link>
@@ -140,10 +144,12 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
           <div className="relative z-10 w-72 bg-white h-full p-4 flex flex-col shadow-xl">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
-                  <PawPrint size={18} />
-                </span>
-                <span className="font-extrabold text-slate-900 text-sm">Panel Admin</span>
+                <img
+                  src="/logo-petone.png"
+                  alt={settings.name || 'PetOne Store'}
+                  className="h-9 w-auto object-contain"
+                />
+                <span className="text-xs font-semibold text-[#4B4B4B]">Admin</span>
               </div>
               <button
                 type="button"

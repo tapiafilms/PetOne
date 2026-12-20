@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { PawPrint, Lock, Loader2, AlertCircle, ChevronLeft } from 'lucide-react'
+import { Lock, Loader2, AlertCircle, ChevronLeft } from 'lucide-react'
 import { Link, useRouter } from '../../lib/router'
 import { useStore } from '../../context/StoreContext'
 
@@ -33,14 +33,15 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+    <div className="min-h-screen bg-[#F5F3F0] flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white rounded-[24px] border border-[#E8E3DB] shadow-sm p-6 sm:p-8">
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto mb-3 shadow-sm">
-            <PawPrint size={24} />
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">{settings.name}</h1>
-          <p className="text-sm text-slate-500 mt-1">Acceso al panel administrador</p>
+          <img
+            src="/logo-petone.png"
+            alt={settings.name || 'PetOne Store'}
+            className="h-16 w-auto mx-auto mb-3 object-contain"
+          />
+          <p className="text-sm text-[#4B4B4B] mt-1">Acceso al panel administrador</p>
         </div>
 
         {isDemoMode ? (
@@ -54,7 +55,7 @@ export default function AdminLoginPage() {
               type="button"
               disabled={loading}
               onClick={handleDemoEnter}
-              className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 px-4 rounded-full bg-[#7A1F11] hover:bg-[#5E170C] text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? <Loader2 size={18} className="animate-spin" /> : <Lock size={16} />}
               Entrar al Panel Demo
@@ -104,7 +105,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 px-4 rounded-full bg-[#7A1F11] hover:bg-[#5E170C] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? <Loader2 size={18} className="animate-spin" /> : <Lock size={16} />}
               Iniciar sesión

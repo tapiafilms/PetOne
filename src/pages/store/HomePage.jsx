@@ -1,24 +1,65 @@
-import React, { useState, useMemo } from 'react'
-import { Sparkles, Truck, ShieldCheck, SlidersHorizontal, PawPrint } from 'lucide-react'
+import React, { useState, useMemo, useEffect } from 'react'
+import {
+  ArrowRight,
+  Star,
+  Truck,
+  ShieldCheck,
+  HeartHandshake,
+  Search,
+  PawPrint,
+} from 'lucide-react'
 import StoreHeader from '../../components/store/StoreHeader'
 import StoreFooter from '../../components/store/StoreFooter'
 import ProductCard from '../../components/store/ProductCard'
+import { Link, useRouter } from '../../lib/router'
 import { useStore } from '../../context/StoreContext'
 import { formatCLP, getProductPriceRange } from '../../lib/format'
 
-const PET_FILTERS = [
-  { id: 'all', label: 'Todos' },
-  { id: 'dog', label: 'Perros' },
-  { id: 'cat', label: 'Gatos' },
+const CATEGORY_VISUALS = [
+  'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1535930891776-0c2dfb7fda1a?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80',
 ]
+
+function EyebrowPill({ children, light = false }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-[-0.01em] border ${
+        light
+          ? 'bg-white/15 border-white/30 text-white backdrop-blur-xs'
+          : 'bg-transparent border-[#7A1F11]/40 text-[#7A1F11]'
+      }`}
+    >
+      <PawPrint size={13} />
+      {children}
+    </span>
+  )
+}
 
 export default function HomePage() {
   const { settings, categories, products, loadingCatalog } = useStore()
+  const { searchParams } = useRouter()
+
   const [searchQuery, setSearchQuery] = useState('')
   const [petFilter, setPetFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [onlyInStock, setOnlyInStock] = useState(false)
   const [sortBy, setSortBy] = useState('featured')
+
+  useEffect(() => {
+    const petParam = searchParams.get('pet')
+    if (petParam === 'dog' || petParam === 'cat') {
+      setPetFilter(petParam)
+    }
+  }, [searchParams])
+
+  const heroFeaturedProducts = useMemo(() => {
+    const active = products.filter((p) => p.is_active !== false)
+    const featured = active.filter((p) => p.is_featured)
+    return (featured.length >= 2 ? featured : active).slice(0, 2)
+  }, [products])
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -58,193 +99,369 @@ export default function HomePage() {
     })
   }, [products, searchQuery, petFilter, categoryFilter, onlyInStock, sortBy])
 
+  const jumpToCatalog = (opts = {}) => {
+    if (opts.pet !== undefined) setPetFilter(opts.pet)
+    if (opts.category !== undefined) setCategoryFilter(opts.category)
+    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <StoreHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} showSearch />
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* Editorial Full-Bleed Hero with Floating Pill Header (HappyTails Pet Store Style) */}
+      <section className="relative overflow-hidden bg-[#8A2B15] min-h-[640px] lg:min-h-[720px] flex flex-col">
+        {/* Main Brand Hero Photography (/public/hero.png) */}
+        <img
+          src="/hero.png"
+          alt="PetOne Store — Boutique de Mascotas"
+          fetchPriority="high"
+          className="absolute inset-0 w-full h-full object-cover object-[62%_25%] sm:object-[55%_25%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#59180B]/75 via-[#59180B]/20 to-[#59180B]/30" />
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#361109]/45 to-transparent" />
+
+        {/* Oversized Translucent Watermark Motif */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-x-0 bottom-6 text-center font-bold text-white/[0.08] text-[120px] sm:text-[180px] lg:text-[230px] leading-none tracking-[-0.06em] whitespace-nowrap overflow-hidden"
+        >
+          pet store
+        </div>
+
+        <StoreHeader
+          overlay
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onSelectPet={setPetFilter}
+          activePet={petFilter}
+        />
+
+        {/* Hero Main Content */}
+        <div className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6 text-white">
+            <EyebrowPill light>Boutique de Mascotas · Chile (CLP)</EyebrowPill>
+
+            <h1 className="text-[40px] sm:text-[54px] lg:text-[62px] font-medium text-white leading-[1.08] tracking-[-0.04em]">
+              El cuidado{' '}
+              <span className="font-editorial text-[#E8E3DB] font-medium">premium</span> que tu
+              mascota merece
+            </h1>
+
+            <p className="text-white/85 text-[15px] sm:text-[17px] max-w-xl leading-[1.7]">
+              {settings.tagline} Elige peso, talle o sabor con stock en tiempo real y paga en
+              segundos con Mercado Pago Chile.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => jumpToCatalog({ pet: 'all', category: 'all' })}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-[#E8E3DB] text-[#7A1F11] font-semibold text-[15px] tracking-[-0.02em] shadow-sm transition-colors cursor-pointer"
+              >
+                Ver productos
+                <ArrowRight size={17} />
+              </button>
+              <button
+                type="button"
+                onClick={() => jumpToCatalog({ pet: 'dog', category: 'all' })}
+                className="px-6 py-3.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-xs border border-white/30 text-white font-semibold text-[15px] tracking-[-0.02em] transition-colors cursor-pointer"
+              >
+                Perros
+              </button>
+              <button
+                type="button"
+                onClick={() => jumpToCatalog({ pet: 'cat', category: 'all' })}
+                className="px-6 py-3.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-xs border border-white/30 text-white font-semibold text-[15px] tracking-[-0.02em] transition-colors cursor-pointer"
+              >
+                Gatos
+              </button>
+            </div>
+          </div>
+
+          {/* Floating Glassmorphic Featured Mini-Cards (HappyTails homepage-2 motif) */}
+          <div className="lg:col-span-5 flex flex-col gap-4 lg:items-end">
+            {heroFeaturedProducts.map((prod) => {
+              const info = getProductPriceRange(prod)
+              return (
+                <Link
+                  key={prod.id}
+                  to={`/producto/${prod.slug}`}
+                  className="group w-full max-w-[350px] p-3.5 rounded-[20px] bg-white/88 hover:bg-white backdrop-blur-md border border-white/60 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.35)] flex items-center gap-4 transition-all"
+                >
+                  <div className="w-20 h-20 rounded-[14px] overflow-hidden bg-white border border-[#E8E3DB] shrink-0">
+                    <img
+                      src={prod.images?.[0] || '/pwa-192x192.png'}
+                      alt={prod.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-0.5 text-[#F5A623] mb-1">
+                      {[0, 1, 2, 3, 4].map((i) => (
+                        <Star key={i} size={11} className="fill-current" />
+                      ))}
+                    </div>
+                    <p className="font-semibold text-[#181818] text-sm leading-snug line-clamp-2 group-hover:text-[#7A1F11] transition-colors">
+                      {prod.name}
+                    </p>
+                    <p className="font-bold text-[#7A1F11] text-[15px] mt-1">
+                      {formatCLP(info.min)}
+                    </p>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      </section>
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white">
-          <div className="max-w-6xl mx-auto px-4 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-100 text-xs font-semibold">
-                <Sparkles size={14} className="text-amber-300" />
-                Envíos a todo Chile · Precios en CLP
-              </span>
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
-                Todo lo que tu mascota necesita, en un solo lugar.
-              </h1>
-              <p className="text-emerald-100/90 text-sm sm:text-base max-w-xl leading-relaxed">
-                {settings.tagline} Elige peso, talle o sabor y paga en segundos con tu cuenta o
-                tarjeta en Mercado Pago Chile.
-              </p>
+        {/* Shop by Category — Hairline-Framed Cards */}
+        {categories.length > 0 && (
+          <section className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div className="space-y-3">
+                <EyebrowPill>Encuentra el producto ideal</EyebrowPill>
+                <h2 className="text-[32px] sm:text-[44px] font-medium text-[#181818] leading-[1.12] tracking-[-0.04em]">
+                  Compra por <span className="font-editorial text-[#7A1F11]">categoría</span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpToCatalog({ category: 'all', pet: 'all' })}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#7A1F11] hover:underline self-start sm:self-end cursor-pointer"
+              >
+                Ver todo el catálogo
+                <ArrowRight size={16} />
+              </button>
+            </div>
 
-              <div className="flex flex-wrap gap-3 pt-1">
-                <a
-                  href="#catalogo"
-                  className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-sm transition-colors"
-                >
-                  Explorar catálogo
-                </a>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {categories.slice(0, 4).map((cat, idx) => {
+                const count = products.filter(
+                  (p) => p.is_active !== false && p.category_id === cat.id
+                ).length
+                const isSelected = categoryFilter === cat.id
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => jumpToCatalog({ category: cat.id, pet: 'all' })}
+                    className={`group text-left rounded-[20px] bg-white border transition-all overflow-hidden flex flex-col justify-between cursor-pointer ${
+                      isSelected
+                        ? 'border-[#7A1F11] ring-2 ring-[#7A1F11]/15'
+                        : 'border-[#181818]/20 hover:border-[#7A1F11]'
+                    }`}
+                  >
+                    <div className="p-5 pb-3">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A1F11]">
+                        {count} {count === 1 ? 'producto' : 'productos'}
+                      </span>
+                      <h3 className="text-[18px] sm:text-[22px] font-medium text-[#181818] group-hover:text-[#7A1F11] leading-[1.2] tracking-[-0.03em] mt-1 transition-colors">
+                        {cat.name}
+                      </h3>
+                    </div>
+                    <div className="px-4 pb-4">
+                      <div className="aspect-[16/10] rounded-[14px] overflow-hidden bg-[#F5F3F0]">
+                        <img
+                          src={CATEGORY_VISUALS[idx % CATEGORY_VISUALS.length]}
+                          alt={cat.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </div>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Dual Split Editorial Promo Banners (HappyTails signature) */}
+        <section className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-14">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-between p-7 text-white bg-[#362721]">
+              <img
+                src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=1000&q=80"
+                alt="Colección de descanso para mascotas"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/85 via-[#181818]/25 to-transparent" />
+              <span
+                aria-hidden="true"
+                className="relative z-10 font-bold text-white/25 text-6xl sm:text-7xl leading-none tracking-[-0.05em] select-none"
+              >
+                nuevo
+              </span>
+              <div className="relative z-10 flex items-end justify-between gap-4">
+                <div className="space-y-2.5">
+                  <EyebrowPill light>Descanso ortopédico</EyebrowPill>
+                  <h3 className="text-2xl sm:text-3xl font-medium text-white leading-tight tracking-[-0.03em]">
+                    Camas y confort para el hogar
+                  </h3>
+                </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setPetFilter('dog')
-                    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })
-                  }}
-                  className="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition-colors cursor-pointer"
+                  onClick={() => jumpToCatalog({ pet: 'all', category: 'all' })}
+                  className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#E8E3DB] cursor-pointer"
                 >
-                  Ver Perros
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPetFilter('cat')
-                    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })
-                  }}
-                  className="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition-colors cursor-pointer"
-                >
-                  Ver Gatos
+                  Explorar <ArrowRight size={16} />
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-              <div className="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4 space-y-2">
-                <Truck size={22} className="text-amber-300" />
-                <p className="font-bold text-sm">Despacho rápido</p>
-                <p className="text-xs text-emerald-100/80">
-                  {settings.free_shipping_threshold > 0
-                    ? `Gratis desde ${formatCLP(settings.free_shipping_threshold)}`
-                    : `Tarifa fija ${formatCLP(settings.shipping_flat_rate)}`}
-                </p>
-              </div>
-              <div className="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4 space-y-2">
-                <ShieldCheck size={22} className="text-emerald-300" />
-                <p className="font-bold text-sm">Mercado Pago</p>
-                <p className="text-xs text-emerald-100/80">
-                  Débito, crédito, cuotas y compra protegida en CLP.
-                </p>
-              </div>
-              <div className="col-span-2 rounded-2xl overflow-hidden border border-white/15 aspect-[16/8] bg-emerald-950/40">
-                <img
-                  src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1000&q=80"
-                  alt="Perro y gato felices"
-                  fetchPriority="high"
-                  className="w-full h-full object-cover"
-                />
+            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-between p-7 text-white bg-[#241813]">
+              <img
+                src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1000&q=80"
+                alt="Accesorios de paseo"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/85 via-[#181818]/25 to-transparent" />
+              <span
+                aria-hidden="true"
+                className="relative z-10 font-bold text-white/25 text-6xl sm:text-7xl leading-none tracking-[-0.05em] select-none"
+              >
+                pro
+              </span>
+              <div className="relative z-10 flex items-end justify-between gap-4">
+                <div className="space-y-2.5">
+                  <EyebrowPill light>Paseos seguros</EyebrowPill>
+                  <h3 className="text-2xl sm:text-3xl font-medium text-white leading-tight tracking-[-0.03em]">
+                    Arneses y nutrición premium
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => jumpToCatalog({ pet: 'dog', category: 'all' })}
+                  className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#E8E3DB] cursor-pointer"
+                >
+                  Explorar <ArrowRight size={16} />
+                </button>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Catalog section */}
-        <section id="catalogo" className="max-w-6xl mx-auto px-4 pt-10">
-          {/* Category Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-            <button
-              type="button"
-              onClick={() => setCategoryFilter('all')}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
-                categoryFilter === 'all'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
-              }`}
-            >
-              Todas las categorías
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setCategoryFilter(cat.id)}
-                className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
-                  categoryFilter === cat.id
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
+        {/* Full Catalog Section */}
+        <section id="catalogo" className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-18 sm:pt-24">
+          <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
+            <EyebrowPill>Novedades y favoritos</EyebrowPill>
+            <h2 className="text-[32px] sm:text-[46px] font-medium text-[#181818] leading-[1.12] tracking-[-0.04em]">
+              Nuestros <span className="font-editorial text-[#7A1F11]">productos</span>
+            </h2>
           </div>
 
-          {/* Filter & Sort Toolbar */}
-          <div className="mt-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 mr-1">
-                <SlidersHorizontal size={14} />
-                Mascota:
-              </span>
-              {PET_FILTERS.map((pf) => (
-                <button
-                  key={pf.id}
-                  type="button"
-                  onClick={() => setPetFilter(pf.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    petFilter === pf.id
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  {pf.label}
-                </button>
-              ))}
-
-              <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 ml-2 cursor-pointer select-none">
+          {/* Clean HappyTails-style filter bar */}
+          <div className="mb-10 pb-6 border-b border-[#E8E3DB] space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              {/* Minimal bottom-bordered search */}
+              <div className="relative w-full md:max-w-xs border-b border-[#181818]/25 focus-within:border-[#7A1F11] pb-2 flex items-center">
+                <Search size={16} className="text-[#7A1F11] mr-2.5 shrink-0" />
                 <input
-                  type="checkbox"
-                  checked={onlyInStock}
-                  onChange={(e) => setOnlyInStock(e.target.checked)}
-                  className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar productos..."
+                  aria-label="Buscar en el catálogo"
+                  className="w-full text-sm text-[#181818] placeholder:text-[#4B4B4B]/60 bg-transparent outline-none border-0"
                 />
-                Solo con stock
-              </label>
+              </div>
+
+              {/* Pet pills + stock toggle + minimal sort */}
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                {[
+                  { id: 'all', label: 'Todos' },
+                  { id: 'dog', label: 'Perros' },
+                  { id: 'cat', label: 'Gatos' },
+                ].map((pf) => (
+                  <button
+                    key={pf.id}
+                    type="button"
+                    onClick={() => setPetFilter(pf.id)}
+                    className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                      petFilter === pf.id
+                        ? 'bg-[#7A1F11] text-white'
+                        : 'bg-[#F5F3F0] text-[#181818] hover:bg-[#E8E3DB]'
+                    }`}
+                  >
+                    {pf.label}
+                  </button>
+                ))}
+
+                <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B4B4B] ml-1 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={onlyInStock}
+                    onChange={(e) => setOnlyInStock(e.target.checked)}
+                    className="accent-[#7A1F11] rounded"
+                  />
+                  Con stock
+                </label>
+
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Ordenar productos"
+                  className="ml-auto text-sm font-semibold text-[#181818] bg-transparent border-b border-[#181818]/25 pb-1 pr-2 outline-none cursor-pointer"
+                >
+                  <option value="featured">Destacados</option>
+                  <option value="price_asc">Menor precio</option>
+                  <option value="price_desc">Mayor precio</option>
+                </select>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-3">
-              <span className="text-xs text-slate-500">
-                {filteredProducts.length}{' '}
-                {filteredProducts.length === 1 ? 'producto' : 'productos'}
-              </span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label="Ordenar productos"
-                className="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5"
+            {/* Category filter pills */}
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setCategoryFilter('all')}
+                className={`shrink-0 px-4 py-1.5 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer ${
+                  categoryFilter === 'all'
+                    ? 'bg-[#E8E3DB] text-[#181818]'
+                    : 'text-[#4B4B4B] hover:bg-[#F5F3F0]'
+                }`}
               >
-                <option value="featured">Destacados</option>
-                <option value="price_asc">Menor precio</option>
-                <option value="price_desc">Mayor precio</option>
-              </select>
+                Todas las categorías ({products.filter((p) => p.is_active !== false).length})
+              </button>
+              {categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat.id)}
+                  className={`shrink-0 px-4 py-1.5 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer ${
+                    categoryFilter === cat.id
+                      ? 'bg-[#E8E3DB] text-[#181818]'
+                      : 'text-[#4B4B4B] hover:bg-[#F5F3F0]'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              ))}
             </div>
           </div>
 
           {/* Product Grid */}
           {loadingCatalog ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div
-                  key={n}
-                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse"
-                >
-                  <div className="aspect-square bg-slate-200" />
-                  <div className="p-4 space-y-3">
-                    <div className="h-3 w-20 bg-slate-200 rounded" />
-                    <div className="h-4 w-3/4 bg-slate-200 rounded" />
-                    <div className="h-6 w-24 bg-slate-200 rounded" />
-                  </div>
+                <div key={n} className="animate-pulse space-y-4">
+                  <div className="aspect-square rounded-[20px] bg-[#F5F3F0]" />
+                  <div className="h-4 w-2/3 bg-[#F5F3F0] rounded" />
+                  <div className="h-5 w-24 bg-[#F5F3F0] rounded" />
                 </div>
               ))}
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-              <PawPrint size={40} className="mx-auto text-slate-300 mb-3" />
-              <h3 className="font-bold text-slate-900 text-lg mb-1">
+            <div className="rounded-[24px] bg-[#F5F3F0] p-14 text-center">
+              <PawPrint size={42} className="mx-auto text-[#7A1F11]/40 mb-3" />
+              <h3 className="text-xl font-medium text-[#181818] mb-1">
                 No encontramos productos con esos filtros
               </h3>
-              <p className="text-sm text-slate-500 mb-5">
-                Prueba limpiar la búsqueda o seleccionar otra categoría.
+              <p className="text-sm text-[#4B4B4B] mb-6">
+                Prueba otra palabra clave o limpia las categorías seleccionadas.
               </p>
               <button
                 type="button"
@@ -254,18 +471,76 @@ export default function HomePage() {
                   setCategoryFilter('all')
                   setOnlyInStock(false)
                 }}
-                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 cursor-pointer"
+                className="px-6 py-3 rounded-full bg-[#7A1F11] hover:bg-[#5E170C] text-white text-sm font-semibold cursor-pointer"
               >
-                Limpiar filtros
+                Ver todos los productos
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}
+        </section>
+
+        {/* Warm Oat Editorial Band ("Trusted by Pet Owners" HappyTails signature) */}
+        <section className="mt-24 bg-[#E8E3DB] relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute -bottom-8 right-6 font-bold text-[#7A1F11]/[0.06] text-[130px] sm:text-[200px] leading-none tracking-[-0.06em]"
+          >
+            guau
+          </div>
+          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-16 sm:py-20 relative z-10">
+            <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
+              <EyebrowPill>Por qué elegir PetOne</EyebrowPill>
+              <h2 className="text-[30px] sm:text-[42px] font-medium text-[#181818] leading-[1.12] tracking-[-0.04em]">
+                Pensado para dueños que{' '}
+                <span className="font-editorial text-[#7A1F11]">cuidan cada detalle</span>
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                {
+                  icon: ShieldCheck,
+                  title: 'Mercado Pago Chile',
+                  desc: 'Paga con débito, crédito, cuotas o saldo en CLP con confirmación instantánea y compra protegida.',
+                },
+                {
+                  icon: Truck,
+                  title: 'Despacho y retiro flexible',
+                  desc:
+                    settings.free_shipping_threshold > 0
+                      ? `Envíos a todo Chile y despacho gratis en compras sobre ${formatCLP(settings.free_shipping_threshold)}.`
+                      : 'Envíos rápidos a todo Chile o retiro directo en nuestra tienda.',
+                },
+                {
+                  icon: HeartHandshake,
+                  title: 'Selección veterinaria',
+                  desc: 'Variantes claras por peso, talle y sabor con stock actualizado al instante.',
+                },
+              ].map((perk) => {
+                const Icon = perk.icon
+                return (
+                  <div
+                    key={perk.title}
+                    className="bg-white rounded-[20px] p-7 border border-[#181818]/10 space-y-3"
+                  >
+                    <span className="w-12 h-12 rounded-full bg-[#F5F3F0] text-[#7A1F11] flex items-center justify-center">
+                      <Icon size={22} />
+                    </span>
+                    <h3 className="text-xl font-medium text-[#181818] tracking-[-0.03em]">
+                      {perk.title}
+                    </h3>
+                    <p className="text-sm text-[#4B4B4B] leading-relaxed">{perk.desc}</p>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
         </section>
       </main>
 
