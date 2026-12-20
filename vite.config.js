@@ -15,41 +15,40 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
-        name: 'PetOne - Control de Paseos',
+        name: 'PetOne Store — Tienda de Mascotas',
         short_name: 'PetOne',
-        description: 'La app definitiva para paseadores de perros profesionales. Control de rutas GPS y reportes seguros.',
+        description: 'Tienda online de alimentos, accesorios y juguetes para mascotas en Chile con pago vía Mercado Pago.',
         theme_color: '#059669',
-        background_color: '#020617',
+        background_color: '#faf9f6',
         display: 'standalone',
         start_url: '/',
         scope: '/',
-        lang: 'es',
+        lang: 'es-CL',
         id: '/',
-        categories: ['lifestyle', 'utilities'],
+        categories: ['shopping', 'lifestyle'],
         icons: [
           {
             src: 'pwa-192x192.png',
             sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png'
+            type: 'image/png',
           },
           {
             src: 'pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
+          },
+          {
+            src: 'pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable',
+          },
+        ],
       },
       devOptions: {
-        enabled: true,
-        type: 'module'
-      }
-    })
+        enabled: false,
+      },
+    }),
   ],
   test: {
     globals: true,

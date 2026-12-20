@@ -1,310 +1,143 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react'
-import { getSupabaseClient, isSupabaseConfigured } from './lib/supabaseClient'
-import InstallPrompt from './components/InstallPrompt'
-import SplashScreen from './components/SplashScreen'
-import { Loader2 } from 'lucide-react'
+import React, { Suspense, lazy } from 'react'
+import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { RouterProvider, useRouter, matchPath } from './lib/router'
+import { StoreProvider, useStore } from './context/StoreContext'
+import CartDrawer from './components/store/CartDrawer'
 
-// Code Splitting / Lazy Loading
-const LandingPage = lazy(() => import('./pages/LandingPage'))
-const RsvpPage = lazy(() => import('./pages/RsvpPage'))
-const HostAdmin = lazy(() => import('./pages/HostAdmin'))
-const EventBoard = lazy(() => import('./pages/EventBoard'))
-const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'))
-const MobileWelcome = lazy(() => import('./pages/MobileWelcome'))
+// Storefront pages
+const HomePage = lazy(() => import('./pages/store/HomePage'))
+const ProductDetailPage = lazy(() => import('./pages/store/ProductDetailPage'))
+const CheckoutPage = lazy(() => import('./pages/store/CheckoutPage'))
+const CheckoutResultPage = lazy(() => import('./pages/store/CheckoutResultPage'))
 
-const isMobileDevice = () => window.matchMedia('(max-width: 768px)').matches
+// Admin pages (Mini-Shopify)
+const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'))
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
+const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'))
+const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'))
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'))
+const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'))
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
 
-export default function App() {
-  const [route, setRoute] = useState('loading') // 'loading' | 'landing' | 'rsvp' | 'admin' | 'board' | 'comingsoon' | 'mobile-welcome' | '404'
-  const [resolvedParams, setResolvedParams] = useState({})
-  const [loading, setLoading] = useState(true)
-  const [showSplash, setShowSplash] = useState(false)
-  const [landingStep, setLandingStep] = useState('home') // 'home' | 'form'
+function PageSpinner() {
+  return (
+    <div className="min-h-screen bg-[#faf9f6] flex flex-col items-center justify-center gap-3 text-slate-500">
+      <Loader2 size={32} className="animate-spin text-emerald-600" />
+      <span className="text-xs font-medium">Cargando PetOne Store...</span>
+    </div>
+  )
+}
 
-  // Obtener parámetros de la URL
-  const params = new URLSearchParams(window.location.search)
-  const eventId = params.get('e')
-  const token = params.get('t')
+function AdminGuard({ children }) {
+  const { isAdmin, authLoading } = useStore()
+  if (authLoading) return <PageSpinner />
+  if (!isAdmin) return <AdminLoginPage />
+  return children
+}
 
-  useEffect(() => {
-    if (!eventId || !token) {
-      if (window.location.pathname === '/home') {
-        setRoute('landing')
-        setLoading(false)
-        return
-      }
+function ToastBanner() {
+  const { toast } = useStore()
+  if (!toast) return null
+  const isError = toast.tone === 'error'
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold flex items-center gap-2 animate-scale-up ${
+        isError
+          ? 'bg-rose-600 text-white border-rose-500'
+          : 'bg-slate-900 text-white border-slate-800'
+      }`}
+    >
+      {isError ? (
+        <AlertCircle size={17} className="text-rose-200 shrink-0" />
+      ) : (
+        <CheckCircle2 size={17} className="text-emerald-400 shrink-0" />
+      )}
+      <span>{toast.message}</span>
+    </div>
+  )
+}
 
-      // Solo mostrar splash en mobile en la home page, una vez por sesión
-      if (isMobileDevice() && !sessionStorage.getItem('petone_splash_seen')) {
-        setShowSplash(true)
-      } else {
-        const urlParams = new URLSearchParams(window.location.search)
-        const isPreview = urlParams.get('preview') === 'true' || urlParams.get('setup') === 'true'
-        if (isPreview) {
-          setRoute('landing')
-        } else if (isMobileDevice()) {
-          setRoute('mobile-welcome')
-        } else {
-          setRoute('comingsoon')
-        }
-      }
-      setLoading(false)
-      return
-    }
+function AppRoutes() {
+  const { pathname } = useRouter()
 
-    async function resolveRoute() {
-      try {
-        if (!isSupabaseConfigured) {
-          // MODO DEMO LOCAL: Buscar evento en localStorage
-          const storedEvent = localStorage.getItem(`petone_mock_event_${eventId}`)
-          if (storedEvent) {
-            const event = JSON.parse(storedEvent)
-            
-            if (token === event.host_token) {
-              setResolvedParams({ eventId, hostToken: token })
-              setRoute('admin')
-              setLoading(false)
-              return
-            } else if (token === event.guest_token) {
-              // Invitación general. Verificar si ya hay un token personal registrado localmente
-              const storedPersonalToken = localStorage.getItem(`petone_personal_token_${eventId}`)
-              if (storedPersonalToken) {
-                const storedGuests = localStorage.getItem(`petone_mock_guests_${eventId}`)
-                const guests = storedGuests ? JSON.parse(storedGuests) : []
-                const guest = guests.find(g => g.personal_token === storedPersonalToken)
-                
-                if (guest && guest.rsvp_status === 'yes') {
-                  const storedGuestToken = localStorage.getItem(`petone_guest_token_${eventId}`)
-                  setResolvedParams({ eventId, personalToken: storedPersonalToken, guestToken: storedGuestToken || token })
-                  setRoute('board')
-                  setLoading(false)
-                  return
-                }
-              }
-              setResolvedParams({ eventId, guestToken: token })
-              setRoute('rsvp')
-              setLoading(false)
-              return
-            } else {
-              // Probar si el token es el de un invitado registrado
-              const storedGuests = localStorage.getItem(`petone_mock_guests_${eventId}`)
-              const guests = storedGuests ? JSON.parse(storedGuests) : []
-              const guest = guests.find(g => g.personal_token === token)
-              
-              if (guest) {
-                if (guest.rsvp_status === 'yes') {
-                  localStorage.setItem(`petone_personal_token_${eventId}`, token)
-                }
-                const storedGuestToken = localStorage.getItem(`petone_guest_token_${eventId}`)
-                setResolvedParams({ eventId, personalToken: token, guestToken: storedGuestToken })
-                setRoute('board')
-                setLoading(false)
-                return
-              }
-            }
-          }
-          setRoute('404')
-          setLoading(false)
-          return
-        }
+  let page = null
 
-        // MODO NUBE: Probar si el token corresponde al eventToken (host_token o guest_token)
-        const clientWithToken = getSupabaseClient(token)
-        const { data: event, error: _eventErr } = await clientWithToken
-          .from('events')
-          .select('*')
-          .eq('id', eventId)
-          .single()
+  const productMatch = matchPath('/producto/:slug', pathname)
+  const orderMatch = matchPath('/pedido/:id', pathname)
 
-        if (event) {
-          if (token === event.host_token) {
-            setResolvedParams({ eventId, hostToken: token })
-            setRoute('admin')
-          } else if (token === event.guest_token) {
-            // Es un link de invitación general. Verificar si ya tiene token personal en localStorage
-            const storedPersonalToken = localStorage.getItem(`petone_personal_token_${eventId}`)
-            
-            if (storedPersonalToken) {
-              // Validar que el token personal del localStorage corresponda a un invitado confirmado
-              const personalClient = getSupabaseClient(null, storedPersonalToken)
-              const { data: guest } = await personalClient
-                .from('guests')
-                .select('*')
-                .eq('event_id', eventId)
-                .eq('personal_token', storedPersonalToken)
-                .single()
-
-              if (guest && guest.rsvp_status === 'yes') {
-                const storedGuestToken = localStorage.getItem(`petone_guest_token_${eventId}`)
-                setResolvedParams({ eventId, personalToken: storedPersonalToken, guestToken: storedGuestToken || event.guest_token })
-                setRoute('board')
-                setLoading(false)
-                return
-              }
-            }
-            
-            // Si no tiene token personal guardado, mostrar formulario RSVP
-            setResolvedParams({ eventId, guestToken: token })
-            setRoute('rsvp')
-          }
-          setLoading(false)
-          return
-        }
-
-        // MODO NUBE: Si no es un eventToken, probar si es un personalToken de invitado
-        const personalClient = getSupabaseClient(null, token)
-        const { data: guest, error: _guestErr } = await personalClient
-          .from('guests')
-          .select('*')
-          .eq('event_id', eventId)
-          .eq('personal_token', token)
-          .single()
-
-        if (guest) {
-          // Guardar en localStorage para visitas futuras al rsvp genérico
-          if (guest.rsvp_status === 'yes') {
-            localStorage.setItem(`petone_personal_token_${eventId}`, token)
-          }
-          const storedGuestToken = localStorage.getItem(`petone_guest_token_${eventId}`)
-          setResolvedParams({ eventId, personalToken: token, guestToken: storedGuestToken })
-          setRoute('board')
-          setLoading(false)
-          return
-        }
-
-        // Si no coincide con nada, ruta 404
-        setRoute('404')
-      } catch (err) {
-        console.error('Error resolving app routing:', err)
-        setRoute('404')
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    resolveRoute()
-  }, [eventId, token])
-
-  // Navegar de forma imperativa tras pagar el evento en la landing
-  const handleNavigateToAdmin = (newEvId, newHostToken) => {
-    // Actualizar URL sin recargar la página para mantener SPA DX
-    const newUrl = `${window.location.origin}${window.location.pathname}?e=${newEvId}&t=${newHostToken}`
-    window.history.pushState({ path: newUrl }, '', newUrl)
-    setResolvedParams({ eventId: newEvId, hostToken: newHostToken })
-    setRoute('admin')
-  }
-
-  // Navegar tras auto-registro de invitado exitoso
-  const handleRegisterComplete = (newPersonalToken) => {
-    // Guardar guest_token en localStorage para poder acceder a events después
-    if (resolvedParams.guestToken) {
-      localStorage.setItem(`petone_guest_token_${eventId}`, resolvedParams.guestToken)
-    }
-    const newUrl = `${window.location.origin}${window.location.pathname}?e=${eventId}&t=${newPersonalToken}`
-    window.history.pushState({ path: newUrl }, '', newUrl)
-    setResolvedParams({ eventId, personalToken: newPersonalToken, guestToken: resolvedParams.guestToken })
-    setRoute('board')
-  }
-
-  const handleSplashComplete = useCallback(() => {
-    sessionStorage.setItem('petone_splash_seen', '1')
-    setShowSplash(false)
-    const urlParams = new URLSearchParams(window.location.search)
-    const isPreview = urlParams.get('preview') === 'true' || urlParams.get('setup') === 'true'
-    if (isPreview) {
-      setRoute('landing')
-    } else if (isMobileDevice()) {
-      setRoute('mobile-welcome')
-    } else {
-      setRoute('comingsoon')
-    }
-  }, [])
-
-  const handleStartCreate = () => {
-    setLandingStep('form')
-    setRoute('landing')
-  }
-
-  if (loading || route === 'loading') {
-    if (showSplash) {
-      return <SplashScreen onComplete={handleSplashComplete} />
-    }
-    return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-4">
-        <Loader2 size={40} className="text-indigo-400 animate-spin" />
-        <p className="text-sm text-slate-400">Verificando invitación...</p>
-      </div>
+  if (matchPath('/', pathname)) {
+    page = <HomePage />
+  } else if (productMatch) {
+    page = <ProductDetailPage slug={productMatch.slug} />
+  } else if (matchPath('/checkout', pathname)) {
+    page = <CheckoutPage />
+  } else if (matchPath('/checkout/success', pathname)) {
+    page = <CheckoutResultPage outcome="success" />
+  } else if (matchPath('/checkout/pending', pathname)) {
+    page = <CheckoutResultPage outcome="pending" />
+  } else if (matchPath('/checkout/failure', pathname)) {
+    page = <CheckoutResultPage outcome="failure" />
+  } else if (orderMatch) {
+    page = <CheckoutResultPage outcome="lookup" orderIdParam={orderMatch.id} />
+  } else if (matchPath('/admin/login', pathname)) {
+    page = <AdminLoginPage />
+  } else if (matchPath('/admin', pathname)) {
+    page = (
+      <AdminGuard>
+        <AdminDashboardPage />
+      </AdminGuard>
     )
+  } else if (matchPath('/admin/productos', pathname)) {
+    page = (
+      <AdminGuard>
+        <AdminProductsPage />
+      </AdminGuard>
+    )
+  } else if (matchPath('/admin/categorias', pathname)) {
+    page = (
+      <AdminGuard>
+        <AdminCategoriesPage />
+      </AdminGuard>
+    )
+  } else if (matchPath('/admin/pedidos', pathname)) {
+    page = (
+      <AdminGuard>
+        <AdminOrdersPage />
+      </AdminGuard>
+    )
+  } else if (matchPath('/admin/pagos', pathname)) {
+    page = (
+      <AdminGuard>
+        <AdminPaymentsPage />
+      </AdminGuard>
+    )
+  } else if (matchPath('/admin/configuracion', pathname)) {
+    page = (
+      <AdminGuard>
+        <AdminSettingsPage />
+      </AdminGuard>
+    )
+  } else {
+    page = <HomePage />
   }
 
   return (
     <>
-      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
-      
-      <Suspense fallback={
-        <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-4">
-          <Loader2 size={40} className="text-indigo-400 animate-spin" />
-        </div>
-      }>
-        {route === 'comingsoon' && (
-          <ComingSoonPage />
-        )}
-
-        {route === 'mobile-welcome' && (
-          <MobileWelcome
-            onNavigateToAdmin={handleNavigateToAdmin}
-            onStartCreate={handleStartCreate}
-          />
-        )}
-
-        {route === 'landing' && (
-          <LandingPage onNavigateToAdmin={handleNavigateToAdmin} initialStep={landingStep} />
-        )}
-
-        {route === 'rsvp' && (
-          <RsvpPage
-            eventId={resolvedParams.eventId}
-            guestToken={resolvedParams.guestToken}
-            onRegisterComplete={handleRegisterComplete}
-          />
-        )}
-
-        {route === 'admin' && (
-          <HostAdmin
-            eventId={resolvedParams.eventId}
-            hostToken={resolvedParams.hostToken}
-          />
-        )}
-
-        {route === 'board' && (
-          <EventBoard
-            eventId={resolvedParams.eventId}
-            guestToken={resolvedParams.guestToken}
-            personalToken={resolvedParams.personalToken}
-          />
-        )}
-      </Suspense>
-
-      {route === '404' && (
-        <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-4 px-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center text-xl font-bold mb-2">
-            404
-          </div>
-          <h3 className="text-lg font-bold text-white">Evento o Enlace No Encontrado</h3>
-          <p className="text-xs text-slate-450 max-w-xs">
-            El paseo al que intentas acceder no existe, o tu token de acceso ha expirado. Por favor, solicita un nuevo enlace.
-          </p>
-          <a 
-            href={window.location.origin}
-            className="text-xs text-indigo-400 hover:text-indigo-300 font-bold mt-4"
-          >
-            Volver a la página principal
-          </a>
-        </div>
-      )}
-
-      {/* Prompt global de instalación de la PWA */}
-      <InstallPrompt />
+      <Suspense fallback={<PageSpinner />}>{page}</Suspense>
+      <CartDrawer />
+      <ToastBanner />
     </>
+  )
+}
+
+export default function App() {
+  return (
+    <RouterProvider>
+      <StoreProvider>
+        <AppRoutes />
+      </StoreProvider>
+    </RouterProvider>
   )
 }
