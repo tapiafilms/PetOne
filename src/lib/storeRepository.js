@@ -9,8 +9,8 @@ import { slugify, calculateCartTotals } from './format'
 
 const KEYS = {
   settings: 'petone_store_v1_settings',
-  categories: 'petone_store_v1_categories',
-  products: 'petone_store_v1_products',
+  categories: 'petone_store_v2_categories',
+  products: 'petone_store_v2_products',
   orders: 'petone_store_v1_orders',
   mpDemo: 'petone_store_v1_mp_demo',
 }
@@ -110,8 +110,12 @@ export async function fetchCategories() {
     .select('*')
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true })
-  if (error) throw error
-  return data || []
+  if (error || !data || data.length === 0) {
+    return readLocal(KEYS.categories, DEMO_CATEGORIES).sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+    )
+  }
+  return data
 }
 
 export async function saveCategory(category) {
@@ -201,7 +205,10 @@ export async function fetchProducts({ includeInactive = false } = {}) {
   }
 
   const { data, error } = await query
-  if (error) throw error
+  if (error || (!includeInactive && (!data || data.length === 0))) {
+    const all = readLocal(KEYS.products, DEMO_PRODUCTS).map(normalizeProduct)
+    return includeInactive ? all : all.filter((p) => p.is_active)
+  }
   return (data || []).map(normalizeProduct)
 }
 
@@ -418,12 +425,12 @@ export async function updateOrderStatus(orderId, status) {
 }
 
 export async function lookupCustomerOrder(orderId, trackingToken) {
-  if (!isSupabaseConfigured) {
-    const orders = readLocal(KEYS.orders, DEMO_ORDERS)
-    const found = orders.find(
-      (o) => o.id === orderId && (!trackingToken || o.tracking_token === trackingToken)
-    )
-    return found || null
+  const localOrders = readLocal(KEYS.orders, DEMO_ORDERS)
+  const localMatch = localOrders.find(
+    (o) => o.id === orderId && (!trackingToken || o.tracking_token === trackingToken)
+  )
+  if (!isSupabaseConfigured || localMatch) {
+    return localMatch || null
   }
 
   const qs = new URLSearchParams({ id: orderId, token: trackingToken || '' })
@@ -505,7 +512,8 @@ export async function disconnectMpAccount() {
 }
 
 export async function createCheckoutPreference({ items, customer, shippingMethod, shippingAddress, notes, settings }) {
-  if (!isSupabaseConfigured) {
+  const isDemoCart = items.some((i) => String(i.productId || '').startsWith('prod-'))
+  if (!isSupabaseConfigured || isDemoCart) {
     // Modo Demo: crea pedido localmente y devuelve flujo simulado de Mercado Pago Chile
     const products = readLocal(KEYS.products, DEMO_PRODUCTS)
     const resolvedItems = items.map((cartItem) => {
