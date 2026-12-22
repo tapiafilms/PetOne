@@ -1,6 +1,22 @@
-import { precacheAndRoute } from 'workbox-precaching'
+import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching'
 
-// Precachear todos los assets inyectados por Vite/Workbox
+// Activar inmediatamente nuevas versiones del Service Worker sin esperar a cerrar pestañas
+self.addEventListener('install', () => {
+  self.skipWaiting()
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim())
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting()
+  }
+})
+
+// Limpiar cachés de builds anteriores y precachear los assets actuales
+cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST || [])
 
 // 1. Escuchar notificaciones Push en background
