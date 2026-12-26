@@ -41,7 +41,7 @@ create policy "Admins can view own admin record"
 create table if not exists public.store_settings (
   id integer primary key default 1 check (id = 1),
   name text not null default 'PetOne Store',
-  tagline text not null default 'Todo lo que tu mascota ama, directo a tu casa en Chile.',
+  tagline text not null default 'Seleccionamos en China y Chile artículos llamativos, colores nuevos y accesorios inteligentes para tu mascota.',
   currency text not null default 'CLP',
   country text not null default 'CL',
   whatsapp text not null default '+56912345678',

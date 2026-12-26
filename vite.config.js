@@ -15,10 +15,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
-        name: 'PetOne Store — Boutique de Mascotas',
+        name: 'PetOne Store — Diseño e Innovación para Mascotas',
         short_name: 'PetOne',
         description:
-          'Tienda online boutique de alimentos, camas, juguetes y accesorios para mascotas en Chile con Mercado Pago.',
+          'Selección curada de artículos originales, diseño innovador y accesorios llamativos para mascotas traídos de China y Chile.',
         theme_color: '#7A1F11',
         background_color: '#FFFFFF',
         display: 'standalone',

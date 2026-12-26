@@ -32,13 +32,14 @@ export default function StoreFooter() {
               className="h-12 w-auto object-contain"
             />
             <span className="text-xs text-white/65 border-l border-white/20 pl-4">
-              Boutique de mascotas · Chile
+              Diseño e innovación para mascotas · Chile
             </span>
           </div>
 
           <p className="text-lg sm:text-xl font-medium text-white tracking-[-0.02em]">
-            Donde las mascotas{' '}
-            <span className="font-editorial text-[#E8E3DB]">sanas y felices</span> son primero
+            Accesorios con{' '}
+            <span className="font-editorial text-[#E8E3DB]">diseño e innovación</span> para
+            mascotas únicas
           </p>
         </div>
 
@@ -51,7 +52,8 @@ export default function StoreFooter() {
                 Suscríbete a novedades
               </h3>
               <p className="text-sm text-white/65 mb-4 max-w-sm">
-                Recibe descuentos exclusivos, nuevos sabores y consejos de cuidado para tu mascota.
+                Entérate primero de nuevos hallazgos de China y Chile, colores de temporada y
+                accesorios innovadores.
               </p>
               <form
                 onSubmit={handleSubscribe}

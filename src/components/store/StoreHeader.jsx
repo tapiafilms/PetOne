@@ -60,7 +60,7 @@ export default function StoreHeader({
           <span>
             {settings.free_shipping_threshold > 0
               ? `Envío gratis en Chile desde ${formatCLP(settings.free_shipping_threshold)}`
-              : 'Despachos a todo Chile · Mercado Pago'}
+              : 'Selección original China & Chile · Mercado Pago'}
           </span>
           {isDemoMode && (
             <span
@@ -215,7 +215,7 @@ export default function StoreHeader({
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Buscar alimento, arnés, camas ortopédicas, arena..."
+                placeholder="Buscar collares con luz, dispensadores automáticos, accesorios..."
                 className="w-full text-sm text-[#181818] placeholder:text-[#4B4B4B]/60 bg-transparent border-0 outline-none"
               />
               {searchQuery && (

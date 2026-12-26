@@ -2,9 +2,9 @@ import React, { useState, useMemo, useEffect } from 'react'
 import {
   ArrowRight,
   Star,
-  Truck,
+  Sparkles,
+  Palette,
   ShieldCheck,
-  HeartHandshake,
   Search,
   PawPrint,
 } from 'lucide-react'
@@ -22,6 +22,14 @@ const CATEGORY_VISUALS = [
   'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=600&q=80',
   'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80',
 ]
+
+const LEGACY_TAGLINES = new Set([
+  'Nutrición, descanso y diversión para perros y gatos en todo Chile.',
+  'Todo lo que tu mascota ama, directo a tu casa en Chile.',
+])
+
+const DEFAULT_HERO_COPY =
+  'Seleccionamos en China y Chile artículos llamativos, colores nuevos y accesorios inteligentes —como collares con luz, dispensadores automáticos y diseño fuera de lo común— con stock real y pago seguro en Chile.'
 
 function EyebrowPill({ children, light = false }) {
   return (
@@ -99,6 +107,11 @@ export default function HomePage() {
     })
   }, [products, searchQuery, petFilter, categoryFilter, onlyInStock, sortBy])
 
+  const heroCopy =
+    settings.tagline && !LEGACY_TAGLINES.has(settings.tagline.trim())
+      ? settings.tagline
+      : DEFAULT_HERO_COPY
+
   const jumpToCatalog = (opts = {}) => {
     if (opts.pet !== undefined) setPetFilter(opts.pet)
     if (opts.category !== undefined) setCategoryFilter(opts.category)
@@ -112,7 +125,7 @@ export default function HomePage() {
         {/* Main Brand Hero Photography (/public/hero.png) */}
         <img
           src="/hero.png"
-          alt="PetOne Store — Boutique de Mascotas"
+          alt="PetOne Store — Artículos originales e innovadores para mascotas"
           fetchPriority="high"
           className="absolute inset-0 w-full h-full object-cover object-[60%_20%] sm:object-[54%_22%]"
         />
@@ -130,17 +143,16 @@ export default function HomePage() {
         {/* Hero Main Content */}
         <div className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6 text-white">
-            <EyebrowPill light>Boutique de Mascotas · Chile (CLP)</EyebrowPill>
+            <EyebrowPill light>Curaduría China &amp; Chile · Diseño para Mascotas</EyebrowPill>
 
             <h1 className="text-[40px] sm:text-[54px] lg:text-[62px] font-medium text-white leading-[1.08] tracking-[-0.04em]">
-              El cuidado{' '}
-              <span className="font-editorial text-[#E8E3DB] font-medium">premium</span> que tu
-              mascota merece
+              Artículos{' '}
+              <span className="font-editorial text-[#E8E3DB] font-medium">originales</span> que no
+              verás en cualquier tienda
             </h1>
 
             <p className="text-white/85 text-[15px] sm:text-[17px] max-w-xl leading-[1.7]">
-              {settings.tagline} Elige peso, talle o sabor con stock en tiempo real y paga en
-              segundos con Mercado Pago Chile.
+              {heroCopy}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -149,7 +161,7 @@ export default function HomePage() {
                 onClick={() => jumpToCatalog({ pet: 'all', category: 'all' })}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-[#E8E3DB] text-[#7A1F11] font-semibold text-[15px] tracking-[-0.02em] shadow-sm transition-colors cursor-pointer"
               >
-                Ver productos
+                Explorar novedades
                 <ArrowRight size={17} />
               </button>
               <button
@@ -212,9 +224,9 @@ export default function HomePage() {
           <section className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div className="space-y-3">
-                <EyebrowPill>Encuentra el producto ideal</EyebrowPill>
+                <EyebrowPill>Diseño, color y funcionalidad</EyebrowPill>
                 <h2 className="text-[32px] sm:text-[44px] font-medium text-[#181818] leading-[1.12] tracking-[-0.04em]">
-                  Compra por <span className="font-editorial text-[#7A1F11]">categoría</span>
+                  Explora por <span className="font-editorial text-[#7A1F11]">categoría</span>
                 </h2>
               </div>
               <button
@@ -222,7 +234,7 @@ export default function HomePage() {
                 onClick={() => jumpToCatalog({ category: 'all', pet: 'all' })}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#7A1F11] hover:underline self-start sm:self-end cursor-pointer"
               >
-                Ver todo el catálogo
+                Ver toda la selección
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -275,16 +287,16 @@ export default function HomePage() {
             <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-7 text-white bg-[#362721]">
               <img
                 src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=1000&q=80"
-                alt="Colección de descanso para mascotas"
+                alt="Dispensadores automáticos y accesorios inteligentes para mascotas"
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/85 via-[#181818]/25 to-transparent" />
               <div className="relative z-10 flex items-end justify-between gap-4">
                 <div className="space-y-2.5">
-                  <EyebrowPill light>Descanso ortopédico</EyebrowPill>
+                  <EyebrowPill light>Tecnología pet</EyebrowPill>
                   <h3 className="text-2xl sm:text-3xl font-medium text-white leading-tight tracking-[-0.03em]">
-                    Camas y confort para el hogar
+                    Dispensadores automáticos y accesorios inteligentes
                   </h3>
                 </div>
                 <button
@@ -300,16 +312,16 @@ export default function HomePage() {
             <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-7 text-white bg-[#241813]">
               <img
                 src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1000&q=80"
-                alt="Accesorios de paseo"
+                alt="Collares con luz y accesorios en colores originales"
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/85 via-[#181818]/25 to-transparent" />
               <div className="relative z-10 flex items-end justify-between gap-4">
                 <div className="space-y-2.5">
-                  <EyebrowPill light>Paseos seguros</EyebrowPill>
+                  <EyebrowPill light>Diseño que destaca</EyebrowPill>
                   <h3 className="text-2xl sm:text-3xl font-medium text-white leading-tight tracking-[-0.03em]">
-                    Arneses y nutrición premium
+                    Collares con luz, colores nuevos y estilo único
                   </h3>
                 </div>
                 <button
@@ -327,9 +339,9 @@ export default function HomePage() {
         {/* Full Catalog Section */}
         <section id="catalogo" className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-18 sm:pt-24">
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
-            <EyebrowPill>Novedades y favoritos</EyebrowPill>
+            <EyebrowPill>Curaduría China &amp; Chile</EyebrowPill>
             <h2 className="text-[32px] sm:text-[46px] font-medium text-[#181818] leading-[1.12] tracking-[-0.04em]">
-              Nuestros <span className="font-editorial text-[#7A1F11]">productos</span>
+              Nuestra <span className="font-editorial text-[#7A1F11]">selección original</span>
             </h2>
           </div>
 
@@ -343,7 +355,7 @@ export default function HomePage() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar productos..."
+                  placeholder="Buscar collares con luz, dispensadores, colores..."
                   aria-label="Buscar en el catálogo"
                   className="w-full text-sm text-[#181818] placeholder:text-[#4B4B4B]/60 bg-transparent outline-none border-0"
                 />
@@ -469,32 +481,32 @@ export default function HomePage() {
         <section className="mt-24 bg-[#E8E3DB] relative overflow-hidden">
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-16 sm:py-20 relative z-10">
             <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-              <EyebrowPill>Por qué elegir PetOne</EyebrowPill>
+              <EyebrowPill>Qué nos hace diferentes</EyebrowPill>
               <h2 className="text-[30px] sm:text-[42px] font-medium text-[#181818] leading-[1.12] tracking-[-0.04em]">
-                Pensado para dueños que{' '}
-                <span className="font-editorial text-[#7A1F11]">cuidan cada detalle</span>
+                Una tienda para quienes buscan{' '}
+                <span className="font-editorial text-[#7A1F11]">salir de lo común</span>
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
                 {
-                  icon: ShieldCheck,
-                  title: 'Mercado Pago Chile',
-                  desc: 'Paga con débito, crédito, cuotas o saldo en CLP con confirmación instantánea y compra protegida.',
+                  icon: Sparkles,
+                  title: 'Curaduría China & Chile',
+                  desc: 'Seleccionamos hallazgos innovadores de China y propuestas originales de Chile para traer artículos que no se ven en las tiendas de siempre.',
                 },
                 {
-                  icon: Truck,
-                  title: 'Despacho y retiro flexible',
+                  icon: Palette,
+                  title: 'Diseño, color e innovación',
+                  desc: 'Desde collares con luz y dispensadores automáticos hasta accesorios en colores frescos: unimos estética llamativa con utilidad diaria.',
+                },
+                {
+                  icon: ShieldCheck,
+                  title: 'Stock local y pago seguro',
                   desc:
                     settings.free_shipping_threshold > 0
-                      ? `Envíos a todo Chile y despacho gratis en compras sobre ${formatCLP(settings.free_shipping_threshold)}.`
-                      : 'Envíos rápidos a todo Chile o retiro directo en nuestra tienda.',
-                },
-                {
-                  icon: HeartHandshake,
-                  title: 'Selección veterinaria',
-                  desc: 'Variantes claras por peso, talle y sabor con stock actualizado al instante.',
+                      ? `Compra en CLP con Mercado Pago, stock en tiempo real y despacho gratis en todo Chile sobre ${formatCLP(settings.free_shipping_threshold)}.`
+                      : 'Compra en CLP con Mercado Pago, stock en tiempo real y envíos rápidos a todo Chile.',
                 },
               ].map((perk) => {
                 const Icon = perk.icon

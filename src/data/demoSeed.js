@@ -1,7 +1,8 @@
 export const DEFAULT_STORE_SETTINGS = {
   id: 1,
   name: 'PetOne Store',
-  tagline: 'Nutrición, descanso y diversión para perros y gatos en todo Chile.',
+  tagline:
+    'Seleccionamos en China y Chile artículos llamativos, colores nuevos y accesorios inteligentes —como collares con luz, dispensadores automáticos y diseño fuera de lo común— con stock real y pago seguro en Chile.',
   currency: 'CLP',
   country: 'CL',
   whatsapp: '+56912345678',
