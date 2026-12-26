@@ -309,28 +309,30 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-7 text-white bg-[#241813]">
-              <img
-                src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1000&q=80"
-                alt="Collares con luz y accesorios en colores originales"
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/85 via-[#181818]/25 to-transparent" />
-              <div className="relative z-10 flex items-end justify-between gap-4">
+            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-between bg-white border border-[#181818]/15">
+              <div className="relative z-20 p-7 flex flex-col justify-between gap-5 lg:flex-1 lg:max-w-[50%]">
                 <div className="space-y-2.5">
-                  <EyebrowPill light>Diseño que destaca</EyebrowPill>
-                  <h3 className="text-2xl sm:text-3xl font-medium text-white leading-tight tracking-[-0.03em]">
-                    Collares con luz, colores nuevos y estilo único
+                  <EyebrowPill>Diseño que destaca</EyebrowPill>
+                  <h3 className="text-2xl sm:text-3xl font-medium text-[#181818] leading-tight tracking-[-0.03em]">
+                    Arneses mochila, collares con luz y estilo único
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => jumpToCatalog({ pet: 'dog', category: 'all' })}
-                  className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#E8E3DB] cursor-pointer"
+                  className="self-start inline-flex items-center gap-1.5 text-sm font-semibold text-[#7A1F11] hover:underline cursor-pointer"
                 >
                   Explorar <ArrowRight size={16} />
                 </button>
+              </div>
+              <div className="relative z-10 h-56 sm:h-64 lg:h-auto lg:absolute lg:inset-0 pointer-events-none">
+                <img
+                  src="/images/home/arnes-mochila.jpg"
+                  alt="Perro usando arnés mochila de diseño original"
+                  loading="lazy"
+                  className="w-full h-full object-contain object-bottom lg:object-right-bottom group-hover:scale-105 transition-transform duration-700 origin-bottom-right"
+                />
+                <div className="hidden lg:block absolute inset-y-0 left-0 w-[44%] bg-gradient-to-r from-white via-white/90 to-transparent" />
               </div>
             </div>
           </div>
