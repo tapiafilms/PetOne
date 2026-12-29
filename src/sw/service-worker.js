@@ -1,4 +1,4 @@
-import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching'
+import { cleanupOutdatedCaches, precacheAndRoute, matchPrecache } from 'workbox-precaching'
 
 // Activar inmediatamente nuevas versiones del Service Worker sin esperar a cerrar pestañas
 self.addEventListener('install', () => {
@@ -19,6 +19,20 @@ self.addEventListener('message', (event) => {
 cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST || [])
 
+// Fallback SPA offline para rutas internas (excluye /api/)
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode !== 'navigate') return
+  const url = new URL(event.request.url)
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
+
+  event.respondWith(
+    fetch(event.request).catch(async () => {
+      const cached = await matchPrecache('/index.html')
+      return cached || Response.error()
+    })
+  )
+})
+
 // 1. Escuchar notificaciones Push en background
 self.addEventListener('push', (event) => {
   if (!event.data) return
@@ -34,7 +48,7 @@ self.addEventListener('push', (event) => {
       data: {
         url: data.url || '/'
       },
-      tag: 'checkout-notification',
+      tag: 'petone-notification',
       requireInteraction: true
     }
 

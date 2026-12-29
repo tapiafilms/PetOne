@@ -125,7 +125,7 @@ export default function ProductDetailPage({ slug }) {
       {/* Inner Photographic Hero Banner with Pill Breadcrumbs (HappyTails signature) */}
       <section className="relative overflow-hidden bg-[#7A1F11] pb-12">
         <img
-          src="/hero.png"
+          src="/hero.jpg"
           alt=""
           className="absolute inset-0 w-full h-full object-cover object-[55%_28%] opacity-65"
         />

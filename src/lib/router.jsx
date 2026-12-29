@@ -56,6 +56,7 @@ export function RouterProvider({ children }) {
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function useRouter() {
   const ctx = useContext(RouterContext)
   if (!ctx) throw new Error('useRouter debe usarse dentro de RouterProvider')
@@ -89,6 +90,7 @@ export function Link({ to, onClick, children, ...rest }) {
   )
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function matchPath(pattern, pathname) {
   const cleanPattern = pattern.replace(/\/+$/, '') || '/'
   const cleanPath = pathname.replace(/\/+$/, '') || '/'

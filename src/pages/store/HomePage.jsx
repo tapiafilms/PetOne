@@ -16,11 +16,11 @@ import { useStore } from '../../context/StoreContext'
 import { formatCLP, getProductPriceRange } from '../../lib/format'
 
 const CATEGORY_VISUALS = [
-  'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1535930891776-0c2dfb7fda1a?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80',
+  '/images/productos/collar-con-luz-led.avif',
+  '/images/productos/juego-comida.avif',
+  '/images/productos/ropa-perrita.avif',
+  '/images/productos/llavero-gatitos.avif',
+  '/images/productos/pesa-dispensador-comda.avif',
 ]
 
 const LEGACY_TAGLINES = new Set([
@@ -47,7 +47,7 @@ function EyebrowPill({ children, light = false }) {
 }
 
 export default function HomePage() {
-  const { settings, categories, products, loadingCatalog } = useStore()
+  const { settings, categories, products, loadingCatalog, catalogError, refreshCatalog } = useStore()
   const { searchParams } = useRouter()
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -122,9 +122,9 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col bg-white">
       {/* Editorial Full-Bleed Hero with Floating Pill Header (HappyTails Pet Store Style) */}
       <section className="relative overflow-hidden bg-[#8A2B15] min-h-[760px] sm:min-h-[840px] lg:min-h-[92vh] flex flex-col">
-        {/* Main Brand Hero Photography (/public/hero.png) */}
+        {/* Main Brand Hero Photography (/public/hero.jpg) */}
         <img
-          src="/hero.png"
+          src="/hero.jpg"
           alt="PetOne Store — Artículos originales e innovadores para mascotas"
           fetchPriority="high"
           className="absolute inset-0 w-full h-full object-cover object-[60%_20%] sm:object-[54%_22%]"
@@ -286,22 +286,28 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-end p-7 text-white bg-[#362721]">
               <img
-                src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=1000&q=80"
-                alt="Dispensadores automáticos y accesorios inteligentes para mascotas"
+                src="/images/productos/collar-con-luz-led.avif"
+                alt="Collares con luz LED y accesorios inteligentes para mascotas"
                 loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700"
+                className="absolute inset-0 w-full h-full object-cover object-center opacity-80 group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/85 via-[#181818]/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#181818]/90 via-[#181818]/35 to-transparent" />
               <div className="relative z-10 flex items-end justify-between gap-4">
                 <div className="space-y-2.5">
                   <EyebrowPill light>Tecnología pet</EyebrowPill>
                   <h3 className="text-2xl sm:text-3xl font-medium text-white leading-tight tracking-[-0.03em]">
-                    Dispensadores automáticos y accesorios inteligentes
+                    Collares con luz LED, balanzas y gadgets inteligentes
                   </h3>
                 </div>
                 <button
                   type="button"
-                  onClick={() => jumpToCatalog({ pet: 'all', category: 'all' })}
+                  onClick={() =>
+                    jumpToCatalog({
+                      pet: 'all',
+                      category:
+                        categories.find((c) => c.slug === 'gadgets-luz-led')?.id || 'all',
+                    })
+                  }
                   className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#E8E3DB] cursor-pointer"
                 >
                   Explorar <ArrowRight size={16} />
@@ -309,30 +315,35 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-between bg-white border border-[#181818]/15">
-              <div className="relative z-20 p-7 flex flex-col justify-between gap-5 lg:flex-1 lg:max-w-[50%]">
+            <div className="group relative rounded-[22px] overflow-hidden min-h-[280px] sm:min-h-[320px] flex flex-col justify-between bg-[#F5F3F0] border border-[#181818]/15">
+              <div className="relative z-20 p-7 flex flex-col justify-between gap-5 lg:flex-1 lg:max-w-[52%]">
                 <div className="space-y-2.5">
                   <EyebrowPill>Diseño que destaca</EyebrowPill>
                   <h3 className="text-2xl sm:text-3xl font-medium text-[#181818] leading-tight tracking-[-0.03em]">
-                    Arneses mochila, collares con luz y estilo único
+                    Moda original, gorros y prendas con estilo único
                   </h3>
                 </div>
                 <button
                   type="button"
-                  onClick={() => jumpToCatalog({ pet: 'dog', category: 'all' })}
+                  onClick={() =>
+                    jumpToCatalog({
+                      pet: 'all',
+                      category: categories.find((c) => c.slug === 'moda-ropa-pet')?.id || 'all',
+                    })
+                  }
                   className="self-start inline-flex items-center gap-1.5 text-sm font-semibold text-[#7A1F11] hover:underline cursor-pointer"
                 >
                   Explorar <ArrowRight size={16} />
                 </button>
               </div>
-              <div className="relative z-10 h-56 sm:h-64 lg:h-auto lg:absolute lg:inset-0 pointer-events-none">
+              <div className="relative z-10 h-60 sm:h-64 lg:h-auto lg:absolute lg:inset-0 pointer-events-none">
                 <img
-                  src="/images/home/arnes-mochila.jpg"
-                  alt="Perro usando arnés mochila de diseño original"
+                  src="/images/productos/sweter-gato.avif"
+                  alt="Gato usando polera polo de rayas náuticas de diseño original"
                   loading="lazy"
-                  className="w-full h-full object-contain object-bottom lg:object-right-bottom group-hover:scale-105 transition-transform duration-700 origin-bottom-right"
+                  className="w-full h-full object-cover object-center lg:object-[85%_30%] group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="hidden lg:block absolute inset-y-0 left-0 w-[44%] bg-gradient-to-r from-white via-white/90 to-transparent" />
+                <div className="hidden lg:block absolute inset-y-0 left-0 w-[56%] bg-gradient-to-r from-[#F5F3F0] via-[#F5F3F0]/92 to-transparent" />
               </div>
             </div>
           </div>
@@ -447,6 +458,21 @@ export default function HomePage() {
                   <div className="h-5 w-24 bg-[#F5F3F0] rounded" />
                 </div>
               ))}
+            </div>
+          ) : catalogError ? (
+            <div className="rounded-[24px] bg-rose-50 border border-rose-200 p-12 text-center">
+              <PawPrint size={42} className="mx-auto text-rose-400 mb-3" />
+              <h3 className="text-xl font-medium text-[#181818] mb-1">
+                No pudimos cargar el catálogo
+              </h3>
+              <p className="text-sm text-[#4B4B4B] mb-6">{catalogError}</p>
+              <button
+                type="button"
+                onClick={() => refreshCatalog({ includeInactive: false })}
+                className="px-6 py-3 rounded-full bg-[#7A1F11] hover:bg-[#5E170C] text-white text-sm font-semibold cursor-pointer"
+              >
+                Reintentar
+              </button>
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="rounded-[24px] bg-[#F5F3F0] p-14 text-center">

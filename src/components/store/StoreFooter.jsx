@@ -1,24 +1,16 @@
-import React, { useState } from 'react'
-import { Mail, Phone, MapPin, ArrowUp, ShieldCheck } from 'lucide-react'
+import React from 'react'
+import { Mail, Phone, MapPin, ArrowUp, ShieldCheck, MessageCircle } from 'lucide-react'
 import { Link } from '../../lib/router'
 import { useStore } from '../../context/StoreContext'
 import { buildWhatsAppUrl } from '../../lib/format'
 
 export default function StoreFooter() {
-  const { settings, showToast } = useStore()
-  const [email, setEmail] = useState('')
+  const { settings } = useStore()
 
   const waUrl = buildWhatsAppUrl(
     settings.whatsapp,
     `Hola ${settings.name}, tengo una consulta sobre sus productos.`
   )
-
-  const handleSubscribe = (e) => {
-    e.preventDefault()
-    if (!email.trim()) return
-    setEmail('')
-    showToast('¡Gracias! Te avisaremos de nuevos lanzamientos y ofertas.')
-  }
 
   return (
     <footer className="mt-20 bg-[#362721] text-white/80 relative">
@@ -45,55 +37,27 @@ export default function StoreFooter() {
 
         {/* 3-Column Body */}
         <div className="py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
-          {/* Subscribe + Social Pills */}
-          <div className="md:col-span-5 space-y-6">
+          {/* Direct WhatsApp Channel */}
+          <div className="md:col-span-5 space-y-5">
             <div>
               <h3 className="text-white font-semibold text-base mb-2 tracking-[-0.02em]">
-                Suscríbete a novedades
+                Atención directa por WhatsApp
               </h3>
-              <p className="text-sm text-white/65 mb-4 max-w-sm">
-                Entérate primero de nuevos hallazgos de China y Chile, colores de temporada y
-                accesorios innovadores.
+              <p className="text-sm text-white/65 mb-5 max-w-sm">
+                ¿Buscas un color, talle o accesorio específico? Escríbenos directo y te ayudamos
+                a elegir lo mejor para tu mascota.
               </p>
-              <form
-                onSubmit={handleSubscribe}
-                className="flex items-center border-b border-white/30 focus-within:border-white pb-2 max-w-sm"
-              >
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Tu correo electrónico..."
-                  aria-label="Correo para novedades"
-                  className="flex-1 bg-transparent text-sm text-white placeholder:text-white/50 outline-none border-0"
-                />
-                <button
-                  type="submit"
-                  aria-label="Suscribirse"
-                  className="p-2 text-white hover:text-[#E8E3DB] transition-colors cursor-pointer"
-                >
-                  <Mail size={18} />
-                </button>
-              </form>
-            </div>
-
-            <div className="flex flex-wrap gap-2 pt-1">
-              {[
-                { label: 'Instagram', href: waUrl },
-                { label: 'WhatsApp', href: waUrl },
-                { label: 'TikTok', href: waUrl },
-              ].map((soc) => (
+              {settings.whatsapp && (
                 <a
-                  key={soc.label}
-                  href={soc.href}
+                  href={waUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-4 py-1.5 rounded-[10px] border border-white/25 hover:border-white hover:bg-white/10 text-xs font-semibold text-white transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#7A1F11] hover:bg-[#E8E3DB] text-xs font-bold transition-colors"
                 >
-                  {soc.label}
+                  <MessageCircle size={16} />
+                  Escribir por WhatsApp
                 </a>
-              ))}
+              )}
             </div>
           </div>
 

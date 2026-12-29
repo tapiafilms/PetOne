@@ -9,9 +9,9 @@ import { slugify, calculateCartTotals } from './format'
 
 const KEYS = {
   settings: 'petone_store_v1_settings',
-  categories: 'petone_store_v2_categories',
-  products: 'petone_store_v2_products',
-  orders: 'petone_store_v1_orders',
+  categories: 'petone_store_v3_categories',
+  products: 'petone_store_v3_products',
+  orders: 'petone_store_v2_orders',
   mpDemo: 'petone_store_v1_mp_demo',
 }
 
@@ -110,12 +110,8 @@ export async function fetchCategories() {
     .select('*')
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true })
-  if (error || !data || data.length === 0) {
-    return readLocal(KEYS.categories, DEMO_CATEGORIES).sort(
-      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
-    )
-  }
-  return data
+  if (error) throw error
+  return data || []
 }
 
 export async function saveCategory(category) {
@@ -205,10 +201,7 @@ export async function fetchProducts({ includeInactive = false } = {}) {
   }
 
   const { data, error } = await query
-  if (error || (!includeInactive && (!data || data.length === 0))) {
-    const all = readLocal(KEYS.products, DEMO_PRODUCTS).map(normalizeProduct)
-    return includeInactive ? all : all.filter((p) => p.is_active)
-  }
+  if (error) throw error
   return (data || []).map(normalizeProduct)
 }
 
@@ -298,7 +291,11 @@ export async function saveProductWithVariants(productPayload) {
     .filter((id) => !keepIds.has(id))
 
   if (toDelete.length > 0) {
-    await supabase.from('product_variants').delete().in('id', toDelete)
+    const { error: delErr } = await supabase
+      .from('product_variants')
+      .delete()
+      .in('id', toDelete)
+    if (delErr) throw delErr
   }
 
   for (const variant of cleanVariants) {

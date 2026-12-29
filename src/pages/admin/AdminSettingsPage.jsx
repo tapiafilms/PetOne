@@ -61,6 +61,18 @@ export default function AdminSettingsPage() {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
             />
           </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Correo de soporte y consultas
+            </label>
+            <input
+              type="email"
+              value={form.support_email || ''}
+              onChange={(e) => setForm({ ...form, support_email: e.target.value })}
+              placeholder="hola@petone.cl"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
         </div>
 
         <div>

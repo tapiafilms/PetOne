@@ -29,6 +29,7 @@ export function StoreProvider({ children }) {
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [loadingCatalog, setLoadingCatalog] = useState(true)
+  const [catalogError, setCatalogError] = useState('')
 
   const [cart, setCart] = useState(loadCartFromStorage)
   const [cartOpen, setCartOpen] = useState(false)
@@ -60,6 +61,7 @@ export function StoreProvider({ children }) {
 
   const refreshCatalog = useCallback(async ({ includeInactive = false } = {}) => {
     setLoadingCatalog(true)
+    setCatalogError('')
     try {
       const [s, c, p] = await Promise.all([
         fetchStoreSettings(),
@@ -69,8 +71,43 @@ export function StoreProvider({ children }) {
       setSettings(s)
       setCategories(c)
       setProducts(p)
+
+      // Sincronizar precios y stock vigentes en el carrito almacenado localmente
+      if (p.length > 0) {
+        const variantLookup = new Map()
+        for (const prod of p) {
+          for (const v of prod.variants || []) {
+            variantLookup.set(v.id, { product: prod, variant: v })
+          }
+        }
+        setCart((prev) =>
+          prev
+            .map((item) => {
+              const match = variantLookup.get(item.variantId)
+              if (!match) return item
+              const { product, variant } = match
+              const maxStock = Math.max(0, Number(variant.stock || 0))
+              if (product.is_active === false || variant.is_active === false || maxStock <= 0) {
+                return null
+              }
+              return {
+                ...item,
+                slug: product.slug,
+                name: product.name,
+                variantTitle: variant.title,
+                sku: variant.sku || '',
+                price: Math.round(Number(variant.price || 0)),
+                maxStock,
+                image: product.images?.[0] || item.image || '',
+                quantity: Math.min(maxStock, Math.max(1, Number(item.quantity || 1))),
+              }
+            })
+            .filter(Boolean)
+        )
+      }
     } catch (err) {
       console.error('Error cargando catálogo:', err)
+      setCatalogError(err.message || 'No se pudo cargar el catálogo.')
     } finally {
       setLoadingCatalog(false)
     }
@@ -227,6 +264,7 @@ export function StoreProvider({ children }) {
       categories,
       products,
       loadingCatalog,
+      catalogError,
       refreshCatalog,
       cart,
       cartCount,
@@ -251,6 +289,7 @@ export function StoreProvider({ children }) {
       categories,
       products,
       loadingCatalog,
+      catalogError,
       refreshCatalog,
       cart,
       cartCount,
@@ -273,6 +312,7 @@ export function StoreProvider({ children }) {
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 
+// oxlint-disable-next-line react/only-export-components
 export function useStore() {
   const ctx = useContext(StoreContext)
   if (!ctx) throw new Error('useStore debe usarse dentro de StoreProvider')
