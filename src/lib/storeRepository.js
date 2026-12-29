@@ -110,8 +110,12 @@ export async function fetchCategories() {
     .select('*')
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true })
-  if (error) throw error
-  return data || []
+  if (error || !data || data.length === 0) {
+    return readLocal(KEYS.categories, DEMO_CATEGORIES).sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+    )
+  }
+  return data
 }
 
 export async function saveCategory(category) {
@@ -201,7 +205,10 @@ export async function fetchProducts({ includeInactive = false } = {}) {
   }
 
   const { data, error } = await query
-  if (error) throw error
+  if (error || (!includeInactive && (!data || data.length === 0))) {
+    const all = readLocal(KEYS.products, DEMO_PRODUCTS).map(normalizeProduct)
+    return includeInactive ? all : all.filter((p) => p.is_active)
+  }
   return (data || []).map(normalizeProduct)
 }
 

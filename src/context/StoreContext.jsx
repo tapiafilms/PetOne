@@ -6,7 +6,7 @@ import {
   fetchProducts,
   checkIsCurrentUserAdmin,
 } from '../lib/storeRepository'
-import { DEFAULT_STORE_SETTINGS } from '../data/demoSeed'
+import { DEFAULT_STORE_SETTINGS, DEMO_CATEGORIES } from '../data/demoSeed'
 import { calculateCartTotals } from '../lib/format'
 
 const CART_STORAGE_KEY = 'petone_cart_v1'
@@ -68,8 +68,13 @@ export function StoreProvider({ children }) {
         fetchCategories(),
         fetchProducts({ includeInactive }),
       ])
+      const usingDemoProducts =
+        p.length > 0 && p.every((prod) => String(prod.id || '').startsWith('prod-'))
+      const hasMatchingCat = c.some((cat) => p.some((prod) => prod.category_id === cat.id))
+      const resolvedCategories = usingDemoProducts && !hasMatchingCat ? DEMO_CATEGORIES : c
+
       setSettings(s)
-      setCategories(c)
+      setCategories(resolvedCategories)
       setProducts(p)
 
       // Sincronizar precios y stock vigentes en el carrito almacenado localmente

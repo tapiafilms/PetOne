@@ -66,7 +66,7 @@ export default function HomePage() {
   const heroFeaturedProducts = useMemo(() => {
     const active = products.filter((p) => p.is_active !== false)
     const featured = active.filter((p) => p.is_featured)
-    return (featured.length >= 2 ? featured : active).slice(0, 2)
+    return (featured.length >= 3 ? featured : active).slice(0, 3)
   }, [products])
 
   const filteredProducts = useMemo(() => {
