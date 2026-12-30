@@ -186,9 +186,9 @@ export default function HomePage() {
             </EyebrowPill>
 
             <h1 className="text-[40px] sm:text-[54px] lg:text-[62px] font-medium text-white leading-[1.08] tracking-[-0.04em]">
-              Hay mascotas extraordinarias.
+              Hay mascotas extraordinarias que
               <br />
-              Merecen cosas{' '}
+              merecen cosas{' '}
               <span className="font-editorial text-[#E8E3DB] font-medium">extraordinarias.</span>
             </h1>
 
