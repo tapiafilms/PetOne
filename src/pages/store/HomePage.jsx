@@ -55,6 +55,17 @@ export default function HomePage() {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [onlyInStock, setOnlyInStock] = useState(false)
   const [sortBy, setSortBy] = useState('featured')
+  const [heroVideoReady, setHeroVideoReady] = useState(false)
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setPrefersReducedMotion(mq.matches)
+    const onChange = (e) => setPrefersReducedMotion(e.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [])
 
   useEffect(() => {
     const petParam = searchParams.get('pet')
@@ -122,15 +133,39 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col bg-white">
       {/* Editorial Full-Bleed Hero with Floating Pill Header (HappyTails Pet Store Style) */}
       <section className="relative overflow-hidden bg-[#8A2B15] min-h-[760px] sm:min-h-[840px] lg:min-h-[92vh] flex flex-col">
-        {/* Main Brand Hero Photography (/public/hero.jpg) */}
+        {/* Instant Hero Fallback / Poster (/public/hero.jpg) */}
         <img
           src="/hero.jpg"
           alt="PetOne Store — Artículos originales e innovadores para mascotas"
           fetchPriority="high"
           className="absolute inset-0 w-full h-full object-cover object-[60%_20%] sm:object-[54%_22%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#59180B]/75 via-[#59180B]/20 to-[#59180B]/30" />
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#361109]/45 to-transparent" />
+        {/* Looped Hero Background Video (/public/hero.mp4) with smooth fade-in */}
+        {!prefersReducedMotion && (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            poster="/hero.jpg"
+            aria-hidden="true"
+            onCanPlay={() => setHeroVideoReady(true)}
+            onPlaying={() => setHeroVideoReady(true)}
+            className={`absolute inset-0 w-full h-full object-cover object-[60%_20%] sm:object-[54%_22%] transition-opacity duration-[1200ms] ease-out pointer-events-none ${
+              heroVideoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <source src="/hero.mp4" type="video/mp4" />
+          </video>
+        )}
+        {/* Trama de puntos retro (efecto malla) encima del video */}
+        <div
+          aria-hidden="true"
+          className="hero-mesh-overlay absolute inset-0 pointer-events-none z-[5]"
+        />
+        <div className="absolute inset-0 z-[6] pointer-events-none bg-gradient-to-r from-[#59180B]/70 via-[#59180B]/18 to-[#59180B]/28" />
+        <div className="absolute inset-x-0 top-0 z-[6] pointer-events-none h-32 bg-gradient-to-b from-[#361109]/45 to-transparent" />
 
         <StoreHeader
           overlay

@@ -87,3 +87,15 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Trama de puntos retro (efecto malla) sobre el video del hero */
+.hero-mesh-overlay {
+  background-image: repeating-radial-gradient(
+    circle at center,
+    rgba(0, 0, 0, 0.16),
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 1px,
+    transparent 100%
+  );
+  background-size: 4px 4px;
+}
