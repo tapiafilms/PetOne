@@ -135,7 +135,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       {/* Editorial Full-Bleed Hero with Floating Pill Header (HappyTails Pet Store Style) */}
-      <section className="relative overflow-hidden bg-[#8A2B15] min-h-[760px] sm:min-h-[840px] lg:min-h-[92vh] flex flex-col">
+      <section className="relative overflow-hidden bg-[#8A2B15] min-h-[540px] sm:min-h-[620px] lg:min-h-[92vh] flex flex-col">
         {/* Instant Hero Fallback / Poster (/public/hero.jpg) */}
         <img
           src="/hero.jpg"
@@ -179,7 +179,7 @@ export default function HomePage() {
         />
 
         {/* Hero Main Content */}
-        <div className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6 text-white">
             <EyebrowPill light>
               Una selección diferente para quienes los quieren tanto como tú.
@@ -222,8 +222,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Floating Glassmorphic Featured Mini-Cards (HappyTails homepage-2 motif) */}
-          <div className="lg:col-span-5 flex flex-col gap-4 lg:items-end">
+          {/* Floating Glassmorphic Featured Mini-Cards (desktop only so mobile hero stays compact for video) */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col gap-4 lg:items-end">
             {heroFeaturedProducts.map((prod) => {
               const info = getProductPriceRange(prod)
               return (
