@@ -9,7 +9,7 @@ import { slugify, calculateCartTotals } from './format'
 
 const KEYS = {
   settings: 'petone_store_v1_settings',
-  categories: 'petone_store_v3_categories',
+  categories: 'petone_store_v4_categories',
   products: 'petone_store_v3_products',
   orders: 'petone_store_v2_orders',
   mpDemo: 'petone_store_v1_mp_demo',

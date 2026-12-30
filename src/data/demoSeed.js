@@ -16,10 +16,10 @@ export const DEFAULT_STORE_SETTINGS = {
 export const DEMO_CATEGORIES = [
   {
     id: 'cat-tecnologia',
-    name: 'Gadgets y Luz LED',
-    slug: 'gadgets-luz-led',
+    name: 'Arnés y Gadgets',
+    slug: 'arnes-y-gadgets',
     pet_type: 'both',
-    description: 'Collares luminosos LED, balanzas digitales y accesorios inteligentes',
+    description: 'Arneses, collares luminosos LED, balanzas digitales y accesorios inteligentes',
     sort_order: 1,
   },
   {
@@ -49,7 +49,7 @@ export const DEMO_CATEGORIES = [
 ]
 
 export const DEMO_PRODUCTS = [
-  // ================= GADGETS Y LUZ LED =================
+  // ================= ARNÉS Y GADGETS =================
   {
     id: 'prod-collar-led',
     category_id: 'cat-tecnologia',

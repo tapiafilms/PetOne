@@ -305,7 +305,7 @@ export default function HomePage() {
                     jumpToCatalog({
                       pet: 'all',
                       category:
-                        categories.find((c) => c.slug === 'gadgets-luz-led')?.id || 'all',
+                        categories.find((c) => c.slug === 'arnes-y-gadgets')?.id || 'all',
                     })
                   }
                   className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#E8E3DB] cursor-pointer"
