@@ -2,7 +2,7 @@ export const DEFAULT_STORE_SETTINGS = {
   id: 1,
   name: 'PetOne Store',
   tagline:
-    'Seleccionamos en China y Chile artículos llamativos, colores nuevos y accesorios inteligentes —como collares con luz, balanzas medidoras, ropa original y juguetes interactivos— con stock real en Chile.',
+    'Descubre accesorios, juguetes y pequeños hallazgos que hacen más entretenida la vida junto a ellos. Elegimos productos por su diseño, originalidad y esas cosas especiales que nos hacen decir: ¡lo quiero para mi mascota!',
   currency: 'CLP',
   country: 'CL',
   whatsapp: '+56912345678',

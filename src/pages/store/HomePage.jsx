@@ -26,10 +26,13 @@ const CATEGORY_VISUALS = [
 const LEGACY_TAGLINES = new Set([
   'Nutrición, descanso y diversión para perros y gatos en todo Chile.',
   'Todo lo que tu mascota ama, directo a tu casa en Chile.',
+  'Seleccionamos en China y Chile artículos llamativos, colores nuevos y accesorios inteligentes para tu mascota.',
+  'Seleccionamos en China y Chile artículos llamativos, colores nuevos y accesorios inteligentes —como collares con luz, dispensadores automáticos y diseño fuera de lo común— con stock real y pago seguro en Chile.',
+  'Seleccionamos en China y Chile artículos llamativos, colores nuevos y accesorios inteligentes —como collares con luz, balanzas medidoras, ropa original y juguetes interactivos— con stock real en Chile.',
 ])
 
 const DEFAULT_HERO_COPY =
-  'Seleccionamos en China y Chile artículos llamativos, colores nuevos y accesorios inteligentes —como collares con luz, dispensadores automáticos y diseño fuera de lo común— con stock real y pago seguro en Chile.'
+  'Descubre accesorios, juguetes y pequeños hallazgos que hacen más entretenida la vida junto a ellos. Elegimos productos por su diseño, originalidad y esas cosas especiales que nos hacen decir: ¡lo quiero para mi mascota!'
 
 function EyebrowPill({ children, light = false }) {
   return (
@@ -178,12 +181,15 @@ export default function HomePage() {
         {/* Hero Main Content */}
         <div className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6 text-white">
-            <EyebrowPill light>Curaduría China &amp; Chile · Diseño para Mascotas</EyebrowPill>
+            <EyebrowPill light>
+              Una selección diferente para quienes los quieren tanto como tú.
+            </EyebrowPill>
 
             <h1 className="text-[40px] sm:text-[54px] lg:text-[62px] font-medium text-white leading-[1.08] tracking-[-0.04em]">
-              Artículos{' '}
-              <span className="font-editorial text-[#E8E3DB] font-medium">originales</span> que no
-              verás en cualquier tienda
+              Hay mascotas extraordinarias.
+              <br />
+              Merecen cosas{' '}
+              <span className="font-editorial text-[#E8E3DB] font-medium">extraordinarias.</span>
             </h1>
 
             <p className="text-white/85 text-[15px] sm:text-[17px] max-w-xl leading-[1.7]">
@@ -196,7 +202,7 @@ export default function HomePage() {
                 onClick={() => jumpToCatalog({ pet: 'all', category: 'all' })}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-[#E8E3DB] text-[#7A1F11] font-semibold text-[15px] tracking-[-0.02em] shadow-sm transition-colors cursor-pointer"
               >
-                Explorar novedades
+                Descubrir novedades
                 <ArrowRight size={17} />
               </button>
               <button
@@ -204,14 +210,14 @@ export default function HomePage() {
                 onClick={() => jumpToCatalog({ pet: 'dog', category: 'all' })}
                 className="px-6 py-3.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-xs border border-white/30 text-white font-semibold text-[15px] tracking-[-0.02em] transition-colors cursor-pointer"
               >
-                Perros
+                Para perros
               </button>
               <button
                 type="button"
                 onClick={() => jumpToCatalog({ pet: 'cat', category: 'all' })}
                 className="px-6 py-3.5 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-xs border border-white/30 text-white font-semibold text-[15px] tracking-[-0.02em] transition-colors cursor-pointer"
               >
-                Gatos
+                Para gatos
               </button>
             </div>
           </div>
